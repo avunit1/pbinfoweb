@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PBInfo Solver</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      width: 280px;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #0f1117;
+      color: #e2e8f0;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #1e3a5f 0%, #0f2744 100%);
+      padding: 16px 18px 14px;
+      border-bottom: 1px solid #1e40af33;
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #f1f5f9;
+      letter-spacing: 0.3px;
+    }
+
+    .subtitle {
+      font-size: 11px;
+      color: #64748b;
+      margin-top: 1px;
+    }
+
+    .body {
+      padding: 16px 18px;
+    }
+
+    .problem-info {
+      background: #161b27;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 10px 13px;
+      margin-bottom: 14px;
+    }
+
+    .problem-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #475569;
+      margin-bottom: 4px;
+    }
+
+    .problem-value {
+      font-size: 13px;
+      color: #94a3b8;
+      font-family: 'Courier New', monospace;
+    }
+
+    .problem-value span {
+      color: #60a5fa;
+      font-weight: 600;
+    }
+
+    .problem-value.not-found {
+      color: #ef4444;
+      font-family: inherit;
+      font-size: 12px;
+    }
+
+    .solve-btn {
+      width: 100%;
+      padding: 11px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .solve-btn:hover:not(:disabled) {
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 14px #1d4ed840;
+    }
+
+    .solve-btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .solve-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .solve-btn.loading {
+      background: linear-gradient(135deg, #1e40af, #1e3a8a);
+    }
+
+    .solve-btn.success {
+      background: linear-gradient(135deg, #16a34a, #15803d);
+    }
+
+    .solve-btn.error {
+      background: linear-gradient(135deg, #dc2626, #b91c1c);
+    }
+
+    .spinner {
+      width: 15px;
+      height: 15px;
+      border: 2px solid #ffffff44;
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .status {
+      margin-top: 12px;
+      padding: 9px 12px;
+      border-radius: 7px;
+      font-size: 12px;
+      line-height: 1.5;
+      display: none;
+    }
+
+    .status.visible {
+      display: block;
+    }
+
+    .status.info {
+      background: #1e293b;
+      color: #94a3b8;
+      border: 1px solid #334155;
+    }
+
+    .status.success {
+      background: #052e16;
+      color: #4ade80;
+      border: 1px solid #166534;
+    }
+
+    .status.error {
+      background: #2d0a0a;
+      color: #f87171;
+      border: 1px solid #991b1b;
+    }
+
+    .footer {
+      padding: 10px 18px 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border-top: 1px solid #1e293b;
+    }
+
+    .footer-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #ef4444;
+      flex-shrink: 0;
+    }
+
+    .footer-dot.active {
+      background: #22c55e;
+      box-shadow: 0 0 6px #22c55e88;
+    }
+
+    .footer-text {
+      font-size: 11px;
+      color: #475569;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="header-row">
+      <div class="logo">⚡</div>
+      <div>
+        <div class="title">PBInfo Solver</div>
+        <div class="subtitle">codulluiandrei · pbinfo</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="body">
+    <div class="problem-info">
+      <div class="problem-label">Current Problem</div>
+      <div class="problem-value" id="problem-display">Detecting...</div>
+    </div>
+
+    <button class="solve-btn" id="solve-btn" disabled>
+      <span id="btn-icon">⚡</span>
+      <span id="btn-text">Solve</span>
+    </button>
+
+    <div class="status" id="status-box"></div>
+  </div>
+
+  <div class="footer">
+    <div class="footer-dot" id="status-dot"></div>
+    <div class="footer-text" id="footer-text">Checking page…</div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
